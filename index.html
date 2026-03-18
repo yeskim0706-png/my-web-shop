@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>N O V A V E N D I N G | 웹판기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://kit.fontawesome.com/your-code.js" crossorigin="anonymous"></script> <style>
+        /* 디스코드 스타일 테마 정의 */
+        :root {
+            --bg-main: #36393f;
+            --bg-card: #2f3136;
+            --bg-darker: #202225;
+            --text-main: #dcddde;
+            --text-muted: #72767d;
+            --discord-blurple: #5865f2;
+            --discord-green: #3ba55c;
+            --discord-red: #ed4245;
+            --discord-yellow: #faa61a;
+        }
+        body { background-color: var(--bg-main); color: var(--text-main); font-family: 'Noto Sans KR', sans-serif; }
+        .discord-card { background-color: var(--bg-card); border: 1px solid #40444b; border-radius: 8px; transition: all 0.2s; }
+        .discord-card:hover { border-color: var(--discord-blurple); transform: translateY(-2px); }
+        .modal { background-color: rgba(0,0,0,0.85); display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background-color: var(--bg-card); padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; position: relative; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-10 pb-6 border-b border-gray-700">
+            <div class="flex items-center gap-4 mb-4 md:mb-0">
+                <img src="https://i.postimg.cc/SsrB3yYz/17729740171581.png" alt="Shop Banner" class="h-16 rounded-lg">
+                <div>
+                    <h1 class="text-3xl font-bold text-white">N O V A  V E N D I N G</h1>
+                    <p class="text-[var(--text-muted)]">24시간 자동화 웹 판매 시스템</p>
+                </div>
+            </div>
+            <div id="my-info" class="discord-card p-4 flex items-center gap-4">
+                <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="User Avatar" class="w-12 h-12 rounded-full">
+                <div>
+                    <div class="font-bold text-white">홍길동 <span class="text-xs text-[var(--discord-blurple)]">[VIP 할인 적용]</span></div>
+                    <div class="text-sm">잔액: <span id="my-money" class="font-bold text-[var(--discord-green)]">50,000원</span></div>
+                </div>
+                <button onclick="openModal('chargeModal')" class="bg-[var(--discord-blurple)] hover:bg-opacity-80 px-4 py-2 rounded text-sm font-bold">충전</button>
+            </div>
+        </header>
+
+        <section class="mb-12">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white"><i class="fas fa-shopping-cart mr-2"></i>상품 카테고리</h2>
+                <span class="text-sm text-[var(--text-muted)]">실시간 재고 연동 중</span>
+            </div>
+            
+            <div id="product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+        </section>
+
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="discord-card p-6">
+                <h3 class="text-xl font-bold mb-4 text-white"><i class="fas fa-history mr-2"></i>최신 구매 로그</h3>
+                <div id="purchase-log" class="space-y-3 text-sm text-[var(--text-main)]">
+                    <div class="flex justify-between items-center border-b border-gray-700 pb-2">
+                        <span><span class="text-[var(--discord-blurple)]">@김철수</span>님이 <strong>프리미엄 계정 A</strong>를 구매했습니다.</span>
+                        <span class="text-[var(--text-muted)]">방금 전</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="discord-card p-6">
+                <h3 class="text-xl font-bold mb-4 text-white"><i class="fas fa-star mr-2"></i>실시간 구매 후기</h3>
+                <div id="review-list" class="space-y-4">
+                    <div class="bg-[var(--bg-darker)] p-4 rounded-lg relative">
+                        <div class="flex items-center gap-3 mb-2">
+                            <img src="https://cdn.discordapp.com/embed/avatars/1.png" alt="Avatar" class="w-8 h-8 rounded-full">
+                            <span class="font-bold text-white">이영희</span>
+                            <span class="text-xs text-[var(--text-muted)]">1시간 전</span>
+                        </div>
+                        <p class="text-sm">배송 진짜 빠르네요! 잘 쓰겠습니다 ㅎㅎ</p>
+                        <span class="absolute top-4 right-4 text-[var(--discord-green)] text-xs font-bold">VIP</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="buyModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold mb-4 text-white text-center">상품 구매</h2>
+            <div id="buy-modal-body" class="space-y-3 mb-6">
+                </div>
+            <div class="flex gap-3">
+                <button onclick="closeModal('buyModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 py-2 rounded font-bold">취소</button>
+                <button onclick="completePurchase()" class="flex-1 bg-[var(--discord-green)] hover:bg-opacity-80 py-2 rounded font-bold">결제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="chargeModal" class="modal">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold mb-4 text-white text-center">💰 잔액 충전 신청</h2>
+            <p class="text-sm text-[var(--text-muted)] mb-4 text-center">입금 후 아래 정보를 입력해 주세요.</p>
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-sm mb-1">입금자명</label>
+                    <input type="text" placeholder="입금하신 분 성함" class="w-full p-2 rounded bg-[var(--bg-darker)] border border-gray-700">
+                </div>
+                <div>
+                    <label class="block text-sm mb-1">충전 금액</label>
+                    <input type="number" placeholder="숫자만 입력 (예: 10000)" class="w-full p-2 rounded bg-[var(--bg-darker)] border border-gray-700">
+                </div>
+                <div class="bg-[var(--bg-darker)] p-3 rounded text-sm border border-gray-700">
+                    <p class="font-bold text-[var(--discord-yellow)]">계좌 정보</p>
+                    <p>카카오뱅크 `7777-03-7134182` (ㄱㅇㅅ)</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeModal('chargeModal')" class="flex-1 bg-gray-600 hover:bg-gray-700 py-2 rounded font-bold">취소</button>
+                <button onclick="requestCharge()" class="flex-1 bg-[var(--discord-blurple)] hover:bg-opacity-80 py-2 rounded font-bold">신청 완료</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content text-center">
+            <div class="text-6xl text-[var(--discord-green)] mb-4"><i class="fas fa-check-circle"></i></div>
+            <h2 class="text-2xl font-bold mb-2 text-white">구매 완료!</h2>
+            <p class="text-sm mb-6">상품 코드가 안전하게 발급되었습니다.</p>
+            <div id="delivery-code" class="bg-[var(--bg-darker)] p-4 rounded font-mono text-[var(--discord-green)] mb-6 break-all">
+                </div>
+            <button onclick="closeModal('deliveryModal'); openReviewModal();" class="w-full bg-[var(--discord-blurple)] hover:bg-opacity-80 py-2 rounded font-bold">후기 작성하고 역할 받기</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 초기 데이터 설정 (봇판기 stock_data 참고)
+        let stockData = [
+            { id: 1, name: "프리미엄 계정 A", price: 5000, stock: 15, desc: "즉시 출고 가능 | 최고급 퀄리티", items: ["CODE-A-111", "CODE-A-222"] },
+            { id: 2, name: "디스코드 니트로 (1개월)", price: 9900, stock: 3, desc: "기프트 링크 방식", items: ["https://discord.gift/nitro1"] },
+            { id: 3, name: "초급자용 봇 스크립트", price: 20000, stock: 10, desc: "바로 적용 가능한 기초 코드", items: ["BOT-SCR-INIT"] }
+        ];
+
+        let myMoney = 50000;
+        const discountAmount = 500; // VIP 역할 할인 (DISCOUNT_500_ROLE 참고)
+        let selectedProduct = null;
+
+        // 2. 화면 초기화 및 상품 렌더링
+        function initShop() {
+            const listEl = document.getElementById('product-list');
+            listEl.innerHTML = ''; // 초기화
+
+            stockData.forEach(p => {
+                const card = `
+                    <div class="discord-card p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-xl font-bold text-white">${p.name}</h3>
+                                <span class="text-xs px-2 py-1 rounded ${p.stock > 0 ? 'bg-[var(--discord-green)]' : 'bg-[var(--discord-red)]'} text-white font-bold">
+                                    ${p.stock > 0 ? '재고: ' + p.stock : '품절'}
+                                </span>
+                            </div>
+                            <p class="text-sm text-[var(--text-muted)] mb-4">${p.desc}</p>
+                        </div>
+                        <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-700">
+                            <span class="text-2xl font-bold text-[var(--discord-green)]">${p.price.toLocaleString()}원</span>
+                            <button onclick="openBuyModal(${p.id})" 
+                                    class="bg-[var(--discord-blurple)] hover:bg-opacity-80 px-6 py-2 rounded-lg font-bold ${p.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}"
+                                    ${p.stock === 0 ? 'disabled' : ''}>
+                                ${p.stock > 0 ? '구매하기' : '품절'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                listEl.innerHTML += card;
+            });
+            document.getElementById('my-money').innerText = myMoney.toLocaleString() + '원';
+        }
+
+        // 3. 모달 제어 함수
+        function openModal(modalId) { document.getElementById(modalId).style.display = 'flex'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+        // 4. 구매 로직 시뮬레이션
+        function openBuyModal(productId) {
+            selectedProduct = stockData.find(p => p.id === productId);
+            const finalPrice = Math.max(0, selectedProduct.price - discountAmount);
+            
+            const bodyEl = document.getElementById('buy-modal-body');
+            bodyEl.innerHTML = `
+                <div class="flex justify-between"><span>상품명</span><span class="font-bold text-white">${selectedProduct.name}</span></div>
+                <div class="flex justify-between"><span>정가</span><span class="line-through text-[var(--text-muted)]">${selectedProduct.price.toLocaleString()}원</span></div>
+                <div class="flex justify-between text-[var(--discord-blurple)]"><span>VIP 역할 할인</span><span>-${discountAmount.toLocaleString()}원</span></div>
+                <div class="flex justify-between border-t border-gray-700 pt-2 text-xl font-bold">
+                    <span>최종 결제 금액</span><span class="text-[var(--discord-green)]">${finalPrice.toLocaleString()}원</span>
+                </div>
+                <div class="text-sm text-[var(--text-muted)] text-center pt-2">현재 잔액: ${myMoney.toLocaleString()}원</div>
+            `;
+            openModal('buyModal');
+        }
+
+        function completePurchase() {
+            const finalPrice = Math.max(0, selectedProduct.price - discountAmount);
+            
+            if (myMoney < finalPrice) {
+                alert('❌ 잔액이 부족합니다. 충전 후 이용해 주세요.');
+                closeModal('buyModal');
+                openModal('chargeModal');
+                return;
+            }
+
+            // 시뮬레이션 로직 (실제로는 서버에서 처리해야 함)
+            myMoney -= finalPrice;
+            selectedProduct.stock -= 1;
+            const code = selectedProduct.items.pop() || "재고 없음 (관리자 문의)";
+            
+            // 화면 갱신
+            initShop(); 
+            closeModal('buyModal');
+            
+            // 상품 지급 모달 (DM 대용)
+            document.getElementById('delivery-code').innerText = code;
+            openModal('deliveryModal');
+
+            // 구매 로그 추가 (LOG_CHANNEL_ID 웹훅 대용)
+            addLog(`@홍길동님이 ${selectedProduct.name}를 구매했습니다.`);
+        }
+
+        // 5. 기타 시뮬레이션 함수
+        function requestCharge() { alert('✅ 충전 신청이 완료되었습니다. 관리자 승인 후 잔액이 반영됩니다.'); closeModal('chargeModal'); }
+        function addLog(text) {
+            const logEl = document.getElementById('purchase-log');
+            logEl.innerHTML = `<div class="flex justify-between items-center border-b border-gray-700 pb-2">
+                                <span>${text}</span><span class="text-[var(--text-muted)]">방금 전</span>
+                               </div>` + logEl.innerHTML;
+        }
+
+        // 초기화 실행
+        initShop();
+    </script>
+</body>
+</html>
